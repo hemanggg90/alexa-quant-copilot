@@ -17,23 +17,29 @@ def build_response(text):
 
 @app.post("/alexa")
 async def alexa_webhook(request: Request):
-    data = await request.json()
+    try:
+        data = await request.json()
+    except:
+        return build_response("Invalid request")
 
-    intent = data["request"].get("intent", {}).get("name")
+    request_type = data.get("request", {}).get("type")
+
+    # When user says: "Alexa open quant copilot"
+    if request_type == "LaunchRequest":
+        return build_response("Welcome to Quant Copilot. Ask me about any stock.")
+
+    intent = data.get("request", {}).get("intent", {}).get("name")
 
     if intent == "GetStockIntent":
         stock = data["request"]["intent"]["slots"]["stock"]["value"]
-
-        # Dummy response (replace later with real API)
-        text = f"{stock} is looking stable today with moderate movement."
+        text = f"{stock} is looking stable today."
 
     elif intent == "BuySellIntent":
         stock = data["request"]["intent"]["slots"]["stock"]["value"]
-
-        text = f"{stock} shows neutral trend. Be cautious before investing."
+        text = f"{stock} shows neutral trend."
 
     elif intent == "MarketMoodIntent":
-        text = "The market is slightly bullish today with banking stocks leading."
+        text = "The market is slightly bullish today."
 
     else:
         text = "Sorry, I didn’t understand that."
